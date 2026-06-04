@@ -1,0 +1,920 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Leads Intelligence · Executive Dashboard</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.js"></script>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap');
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+
+/* ══════════════════════════════════════════
+   DESIGN TOKENS
+══════════════════════════════════════════ */
+[data-theme="light"]{
+  --bg:#EFF1F8;
+  --surface:#FFFFFF;
+  --surface2:#F6F7FC;
+  --surface3:#ECEEF6;
+  --border:#E1E4F0;
+  --border-strong:#C8CCDE;
+  --text:#0D1226;
+  --text2:#525D7A;
+  --text3:#8B93B0;
+  --text4:#B8BDCE;
+
+  --blue:#3762E8;
+  --blue-soft:rgba(55,98,232,.1);
+  --green:#0A9B6E;
+  --green-soft:rgba(10,155,110,.1);
+  --red:#D92B2B;
+  --red-soft:rgba(217,43,43,.1);
+  --purple:#6D28D9;
+  --purple-soft:rgba(109,40,217,.1);
+  --amber:#C97008;
+  --amber-soft:rgba(201,112,8,.1);
+  --orange:#C2500A;
+  --orange-soft:rgba(194,80,10,.1);
+  --pink:#BE185D;
+  --pink-soft:rgba(190,24,93,.1);
+  --teal:#0A7EA8;
+  --teal-soft:rgba(10,126,168,.1);
+
+  --shadow-xs:0 1px 2px rgba(13,18,38,.06);
+  --shadow-sm:0 1px 4px rgba(13,18,38,.08),0 1px 2px rgba(13,18,38,.05);
+  --shadow-md:0 4px 12px rgba(13,18,38,.10),0 1px 4px rgba(13,18,38,.06);
+  --shadow-lg:0 8px 28px rgba(13,18,38,.13),0 2px 8px rgba(13,18,38,.07);
+  --shadow-xl:0 20px 60px rgba(13,18,38,.18),0 6px 16px rgba(13,18,38,.09);
+
+  --radius-sm:8px;
+  --radius-md:12px;
+  --radius-lg:16px;
+  --radius-xl:20px;
+}
+[data-theme="dark"]{
+  --bg:#070A14;
+  --surface:#0E1220;
+  --surface2:#131826;
+  --surface3:#181F30;
+  --border:#1E2640;
+  --border-strong:#2A3454;
+  --text:#E4E8F8;
+  --text2:#6E7A9C;
+  --text3:#404B6A;
+  --text4:#2C3450;
+
+  --blue:#5584F5;
+  --blue-soft:rgba(85,132,245,.12);
+  --green:#28C98B;
+  --green-soft:rgba(40,201,139,.12);
+  --red:#F26060;
+  --red-soft:rgba(242,96,96,.12);
+  --purple:#9E6EF8;
+  --purple-soft:rgba(158,110,248,.12);
+  --amber:#F4A81C;
+  --amber-soft:rgba(244,168,28,.12);
+  --orange:#F87535;
+  --orange-soft:rgba(248,117,53,.12);
+  --pink:#F06EA8;
+  --pink-soft:rgba(240,110,168,.12);
+  --teal:#1AC8F0;
+  --teal-soft:rgba(26,200,240,.12);
+
+  --shadow-xs:0 1px 2px rgba(0,0,0,.4);
+  --shadow-sm:0 1px 4px rgba(0,0,0,.5),0 1px 2px rgba(0,0,0,.4);
+  --shadow-md:0 4px 16px rgba(0,0,0,.55),0 1px 4px rgba(0,0,0,.4);
+  --shadow-lg:0 8px 32px rgba(0,0,0,.65),0 2px 8px rgba(0,0,0,.5);
+  --shadow-xl:0 24px 72px rgba(0,0,0,.75),0 8px 20px rgba(0,0,0,.6);
+
+  --radius-sm:8px;
+  --radius-md:12px;
+  --radius-lg:16px;
+  --radius-xl:20px;
+}
+
+/* ══════════════════════════════════════════
+   BASE
+══════════════════════════════════════════ */
+html{scroll-behavior:smooth}
+body{
+  font-family:'Inter',system-ui,sans-serif;
+  background:var(--bg);
+  color:var(--text);
+  min-height:100vh;
+  padding:24px 28px 40px;
+  transition:background .35s,color .35s;
+  font-size:14px;
+  line-height:1.5;
+  -webkit-font-smoothing:antialiased;
+}
+.wrap{max-width:1400px;margin:0 auto}
+
+/* ══════════════════════════════════════════
+   HEADER
+══════════════════════════════════════════ */
+.topbar{
+  display:flex;align-items:center;justify-content:space-between;
+  margin-bottom:24px;flex-wrap:wrap;gap:14px;
+}
+.brand{display:flex;align-items:center;gap:14px}
+.brand-mark{
+  width:44px;height:44px;border-radius:14px;flex-shrink:0;
+  background:linear-gradient(135deg,var(--blue) 0%,var(--purple) 100%);
+  display:flex;align-items:center;justify-content:center;font-size:22px;
+  box-shadow:0 6px 18px rgba(55,98,232,.4);
+  position:relative;overflow:hidden;
+}
+.brand-mark::after{content:'';position:absolute;inset:0;background:linear-gradient(135deg,rgba(255,255,255,.18),transparent)}
+.brand-name{font-size:19px;font-weight:800;letter-spacing:-.4px;line-height:1.1}
+.brand-sub{font-size:11px;color:var(--text3);margin-top:2px;font-weight:500;letter-spacing:.02em}
+
+.topbar-right{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.live-pill{
+  display:flex;align-items:center;gap:7px;padding:7px 14px;
+  background:var(--surface);border:1px solid var(--border);border-radius:24px;
+  font-size:11.5px;color:var(--text2);box-shadow:var(--shadow-sm);font-weight:500;
+}
+.dot{width:7px;height:7px;border-radius:50%;background:var(--green);flex-shrink:0}
+.dot.spin{background:var(--amber);animation:pulse 1.2s ease infinite}
+.dot.dead{background:var(--red)}
+@keyframes pulse{0%,100%{opacity:1;transform:scale(1)}50%{opacity:.4;transform:scale(.85)}}
+
+.tbtn{
+  height:36px;padding:0 14px;border-radius:10px;border:1px solid var(--border);
+  background:var(--surface);color:var(--text2);cursor:pointer;font-size:12.5px;
+  box-shadow:var(--shadow-sm);transition:all .15s;display:flex;align-items:center;gap:6px;
+  font-family:inherit;font-weight:500;
+}
+.tbtn:hover{background:var(--surface2);color:var(--text);border-color:var(--border-strong)}
+
+.theme-sw{
+  width:72px;height:36px;border-radius:24px;border:1px solid var(--border);
+  background:var(--surface2);cursor:pointer;position:relative;box-shadow:var(--shadow-sm);
+  transition:background .3s,border-color .3s;flex-shrink:0;
+}
+.theme-knob{
+  position:absolute;top:4px;left:4px;width:26px;height:26px;border-radius:50%;
+  background:linear-gradient(135deg,var(--blue),var(--purple));
+  transition:left .28s cubic-bezier(.34,1.56,.64,1);
+  display:flex;align-items:center;justify-content:center;font-size:13px;
+  box-shadow:0 2px 8px rgba(0,0,0,.3);
+}
+[data-theme="dark"] .theme-knob{left:40px}
+
+/* ══════════════════════════════════════════
+   FILTER BAR
+══════════════════════════════════════════ */
+.filter-bar{
+  background:var(--surface);border:1px solid var(--border);border-radius:var(--radius-lg);
+  padding:14px 18px;display:flex;flex-wrap:wrap;gap:12px;align-items:flex-end;
+  margin-bottom:20px;box-shadow:var(--shadow-sm);
+}
+.fg{display:flex;flex-direction:column;gap:5px;flex:1;min-width:118px}
+.fg-label{font-size:10px;text-transform:uppercase;letter-spacing:.09em;color:var(--text3);font-weight:700}
+.fg input,.fg select{
+  height:36px;padding:0 11px;border:1.5px solid var(--border);border-radius:var(--radius-sm);
+  font-size:12.5px;background:var(--surface2);color:var(--text);outline:none;
+  transition:border-color .15s,box-shadow .15s;font-family:inherit;
+}
+.fg input:focus,.fg select:focus{border-color:var(--blue);box-shadow:0 0 0 3px var(--blue-soft);background:var(--surface)}
+.btn-apply{
+  height:36px;padding:0 22px;
+  background:linear-gradient(135deg,var(--blue),var(--purple));
+  color:#fff;border:none;border-radius:var(--radius-sm);font-size:13px;
+  font-weight:700;cursor:pointer;box-shadow:0 3px 12px rgba(55,98,232,.38);
+  transition:opacity .15s,transform .1s;font-family:inherit;white-space:nowrap;
+}
+.btn-apply:hover{opacity:.9;transform:translateY(-1px)}
+.btn-apply:active{transform:translateY(0)}
+.btn-reset{
+  height:36px;padding:0 16px;background:var(--surface2);color:var(--text2);
+  border:1.5px solid var(--border);border-radius:var(--radius-sm);font-size:13px;
+  cursor:pointer;font-weight:500;font-family:inherit;transition:all .15s;
+}
+.btn-reset:hover{background:var(--surface3);color:var(--text);border-color:var(--border-strong)}
+
+/* ══════════════════════════════════════════
+   EXECUTIVE KPI CARDS
+══════════════════════════════════════════ */
+.exec-kpi-grid{
+  display:grid;
+  grid-template-columns:repeat(6,1fr);
+  gap:14px;margin-bottom:24px;
+}
+@media(max-width:1200px){.exec-kpi-grid{grid-template-columns:repeat(3,1fr)}}
+@media(max-width:768px){.exec-kpi-grid{grid-template-columns:repeat(2,1fr)}}
+@media(max-width:480px){.exec-kpi-grid{grid-template-columns:1fr}}
+
+.exec-kpi{
+  background:var(--surface);border:2px solid var(--border);border-radius:var(--radius-lg);
+  padding:18px 16px;position:relative;overflow:hidden;
+  transition:all .2s cubic-bezier(.34,1.56,.64,1),box-shadow .2s;cursor:default;
+}
+.exec-kpi.status-hit{border-color:var(--green);background:linear-gradient(135deg,rgba(10,155,110,.02),transparent)}
+.exec-kpi.status-miss{border-color:var(--red);background:linear-gradient(135deg,rgba(217,43,43,.02),transparent)}
+.exec-kpi:hover{transform:translateY(-4px);box-shadow:var(--shadow-lg)}
+
+.exec-kpi-header{display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:10px}
+.exec-kpi-label{font-size:10px;text-transform:uppercase;letter-spacing:.08em;color:var(--text3);font-weight:700}
+.exec-kpi-badge{
+  font-size:9px;font-weight:700;padding:3px 8px;border-radius:12px;
+  background:var(--green-soft);color:var(--green);text-transform:uppercase;letter-spacing:.06em;
+}
+.exec-kpi-badge.miss{background:var(--red-soft);color:var(--red)}
+.exec-kpi-badge.warn{background:var(--amber-soft);color:var(--amber)}
+
+.exec-kpi-value{font-size:28px;font-weight:900;line-height:1;letter-spacing:-.5px;margin-bottom:8px;color:var(--text)}
+.exec-kpi-row{display:flex;justify-content:space-between;align-items:center;font-size:11px;margin-bottom:5px}
+.exec-kpi-label-sm{color:var(--text3);font-weight:600}
+.exec-kpi-val-sm{color:var(--text2);font-weight:700}
+.c-up{color:var(--green)}.c-dn{color:var(--red)}.c-wa{color:var(--amber)}
+.c-pu{color:var(--purple)}.c-pk{color:var(--pink)}.c-te{color:var(--teal)}
+
+.exec-kpi-glow{position:absolute;top:-15px;right:-15px;width:60px;height:60px;border-radius:50%;opacity:.05;pointer-events:none}
+
+/* ══════════════════════════════════════════
+   SECTION DIVIDER
+══════════════════════════════════════════ */
+.section-label{
+  font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.09em;
+  color:var(--text3);margin-bottom:12px;display:flex;align-items:center;gap:8px;
+}
+.section-label::after{content:'';flex:1;height:1px;background:var(--border)}
+
+/* ══════════════════════════════════════════
+   CHARTS
+══════════════════════════════════════════ */
+.chart-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:14px;margin-bottom:20px}
+@media(max-width:960px){.chart-grid{grid-template-columns:1fr}}
+
+.chart-card{
+  background:var(--surface);border:1px solid var(--border);border-radius:var(--radius-lg);
+  padding:20px 22px;box-shadow:var(--shadow-sm);cursor:pointer;
+  transition:box-shadow .2s,transform .2s cubic-bezier(.34,1.56,.64,1);position:relative;
+}
+.chart-card:hover{box-shadow:var(--shadow-lg);transform:translateY(-2px)}
+.chart-card:hover .expand-hint{opacity:1}
+.chart-top{display:flex;align-items:flex-start;justify-content:space-between;margin-bottom:12px}
+.chart-info{}
+.chart-title{font-size:13px;font-weight:700;color:var(--text);letter-spacing:-.1px}
+.chart-desc{font-size:11px;color:var(--text3);margin-top:2px;font-weight:400}
+.expand-hint{
+  font-size:11px;color:var(--text3);opacity:0;transition:opacity .2s;
+  display:flex;align-items:center;gap:4px;padding:4px 8px;
+  background:var(--surface2);border:1px solid var(--border);border-radius:6px;
+  white-space:nowrap;font-weight:500;flex-shrink:0;
+}
+.legend{display:flex;flex-wrap:wrap;gap:10px;margin-bottom:12px}
+.legend-item{display:flex;align-items:center;gap:5px;font-size:11px;color:var(--text2);font-weight:600}
+.legend-dot{width:8px;height:8px;border-radius:50%;flex-shrink:0}
+.legend-line{width:16px;height:2px;border-radius:2px;flex-shrink:0}
+.cw{position:relative;height:200px}
+
+/* ══════════════════════════════════════════
+   FULLSCREEN MODAL
+══════════════════════════════════════════ */
+.overlay{
+  display:none;position:fixed;inset:0;z-index:9000;
+  background:rgba(5,8,20,.7);
+  align-items:center;justify-content:center;padding:24px;
+  backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);
+}
+.overlay.open{display:flex}
+.modal-box{
+  background:var(--surface);border:1px solid var(--border);border-radius:var(--radius-xl);
+  padding:28px 32px;width:100%;max-width:1000px;max-height:90vh;overflow:auto;
+  box-shadow:var(--shadow-xl);position:relative;
+  animation:rise .22s cubic-bezier(.34,1.56,.64,1);
+}
+@keyframes rise{from{transform:scale(.93) translateY(12px);opacity:0}to{transform:scale(1) translateY(0);opacity:1}}
+.modal-close{
+  position:absolute;top:20px;right:20px;width:32px;height:32px;border-radius:8px;
+  border:1px solid var(--border);background:var(--surface2);cursor:pointer;
+  font-size:16px;color:var(--text2);display:flex;align-items:center;justify-content:center;
+  transition:all .15s;
+}
+.modal-close:hover{background:var(--red);color:#fff;border-color:var(--red)}
+.modal-head{margin-bottom:6px}
+.modal-title{font-size:18px;font-weight:800;letter-spacing:-.3px;padding-right:40px}
+.modal-sub{font-size:12px;color:var(--text3);margin-top:3px}
+.modal-legend{display:flex;flex-wrap:wrap;gap:12px;margin:14px 0 6px}
+.mcw{height:440px;margin-top:10px}
+
+/* ══════════════════════════════════════════
+   TABLE
+══════════════════════════════════════════ */
+.table-card{
+  background:var(--surface);border:1px solid var(--border);border-radius:var(--radius-lg);
+  overflow:hidden;box-shadow:var(--shadow-sm);margin-bottom:20px;
+}
+.table-head-bar{
+  padding:14px 22px;border-bottom:1px solid var(--border);
+  display:flex;justify-content:space-between;align-items:center;
+  background:var(--surface2);
+}
+.table-head-bar h3{font-size:14px;font-weight:800;letter-spacing:-.2px}
+.table-meta{font-size:12px;color:var(--text3);font-weight:500}
+.table-scroll{overflow-x:auto}
+table{width:100%;border-collapse:collapse;font-size:12px;min-width:900px}
+thead th{
+  background:var(--surface3);padding:10px 13px;text-align:right;
+  font-weight:700;color:var(--text3);border-bottom:1px solid var(--border);
+  white-space:nowrap;font-size:10px;text-transform:uppercase;letter-spacing:.07em;
+}
+thead th:first-child{text-align:left;padding-left:22px}
+tbody td{
+  padding:9px 13px;border-bottom:1px solid var(--border);white-space:nowrap;
+  color:var(--text);text-align:right;vertical-align:middle;
+}
+tbody td:first-child{text-align:left;padding-left:22px;font-weight:600;color:var(--text)}
+tbody tr:last-child td{border-bottom:none}
+tbody tr:hover:not(.row-grand) td{background:var(--surface2)}
+.row-grand td{
+  background:linear-gradient(90deg,var(--blue-soft),var(--purple-soft));
+  color:var(--blue);font-weight:800;
+  border-top:2px solid var(--border-strong);
+}
+[data-theme="dark"] .row-grand td{color:var(--blue)}
+
+/* ── BADGES ── */
+.badge{
+  display:inline-flex;align-items:center;justify-content:center;
+  padding:2px 9px;border-radius:20px;font-size:10px;font-weight:700;
+  line-height:1.5;white-space:nowrap;
+}
+.bg{background:var(--green-soft);color:var(--green)}
+.ba{background:var(--amber-soft);color:var(--amber)}
+.br{background:var(--red-soft);color:var(--red)}
+.bp{background:var(--purple-soft);color:var(--purple)}
+.bk{background:var(--pink-soft);color:var(--pink)}
+
+/* ══════════════════════════════════════════
+   ERROR + FOOTER
+══════════════════════════════════════════ */
+.err{
+  display:none;background:var(--red-soft);border:1px solid var(--red);
+  border-radius:var(--radius-md);padding:14px 18px;margin-bottom:18px;
+  font-size:13px;color:var(--red);font-weight:500;line-height:1.5;
+}
+footer{
+  text-align:center;font-size:11px;color:var(--text4);
+  padding:8px;letter-spacing:.04em;font-weight:500;
+}
+
+@media(max-width:600px){
+  body{padding:14px 14px 32px}
+  .chart-grid{grid-template-columns:1fr}
+  .mcw{height:300px}
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<!-- ── TOPBAR ── -->
+<div class="topbar">
+  <div class="brand">
+    <div class="brand-mark">📊</div>
+    <div>
+      <div class="brand-name">Leads Intelligence</div>
+      <div class="brand-sub">Executive Dashboard · Live Review</div>
+    </div>
+  </div>
+  <div class="topbar-right">
+    <div class="live-pill"><div class="dot spin" id="sdot"></div><span id="stxt">Connecting…</span></div>
+    <button class="tbtn" onclick="loadData()"><span>↻</span> Refresh</button>
+    <button class="theme-sw" onclick="toggleTheme()" title="Toggle theme" aria-label="Toggle theme">
+      <div class="theme-knob" id="knob">☀️</div>
+    </button>
+  </div>
+</div>
+
+<!-- ── ERROR ── -->
+<div class="err" id="err"></div>
+
+<!-- ── FILTERS ── -->
+<div class="filter-bar">
+  <div class="fg"><div class="fg-label">From Date</div><input type="date" id="ff"></div>
+  <div class="fg"><div class="fg-label">To Date</div><input type="date" id="ft"></div>
+  <div class="fg"><div class="fg-label">Focus Area</div>
+    <select id="fm">
+      <option value="all">All Metrics</option>
+      <option value="leads">Leads Pipeline</option>
+      <option value="qual">Quality & Conversion</option>
+      <option value="revenue">Revenue & Payments</option>
+    </select>
+  </div>
+  <div class="fg"><div class="fg-label">Performance Filter</div>
+    <select id="ft2">
+      <option value="all">All Days</option>
+      <option value="hit">Hit Target ✓</option>
+      <option value="miss">Below Target ✗</option>
+    </select>
+  </div>
+  <button class="btn-reset" onclick="reset()">↺ Reset</button>
+  <button class="btn-apply" onclick="apply()">Apply</button>
+</div>
+
+<!-- ── EXECUTIVE KPI GRID ── -->
+<div class="section-label">Executive Summary</div>
+<div class="exec-kpi-grid" id="exec-kpi-grid">
+  <!-- generated by JS -->
+</div>
+
+<!-- ── CHARTS ── -->
+<div class="section-label">Performance Trends</div>
+<div class="chart-grid">
+  <div class="chart-card" id="s-leads" onclick="openModal('leads')">
+    <div class="chart-top">
+      <div class="chart-info"><div class="chart-title">Leads Pipeline</div><div class="chart-desc">Daily leads vs target performance</div></div>
+      <div class="expand-hint">⛶ Expand</div>
+    </div>
+    <div class="legend">
+      <div class="legend-item"><div class="legend-dot" style="background:var(--blue)"></div>Received</div>
+      <div class="legend-item"><div class="legend-dot" style="background:var(--red);opacity:.5"></div>Target</div>
+    </div>
+    <div class="cw"><canvas id="c1"></canvas></div>
+  </div>
+
+  <div class="chart-card" id="s-qual" onclick="openModal('qual')">
+    <div class="chart-top">
+      <div class="chart-info"><div class="chart-title">Quality Metrics</div><div class="chart-desc">Qualified vs disqualified leads</div></div>
+      <div class="expand-hint">⛶ Expand</div>
+    </div>
+    <div class="legend">
+      <div class="legend-item"><div class="legend-dot" style="background:var(--green)"></div>Qualified</div>
+      <div class="legend-item"><div class="legend-dot" style="background:var(--red)"></div>Disqualified</div>
+    </div>
+    <div class="cw"><canvas id="c2"></canvas></div>
+  </div>
+
+  <div class="chart-card" id="s-pay" onclick="openModal('pay')">
+    <div class="chart-top">
+      <div class="chart-info"><div class="chart-title">Revenue Generation</div><div class="chart-desc">Payments and conversion rate trends</div></div>
+      <div class="expand-hint">⛶ Expand</div>
+    </div>
+    <div class="legend">
+      <div class="legend-item"><div class="legend-dot" style="background:var(--amber)"></div>Payments</div>
+      <div class="legend-item"><div class="legend-line" style="background:var(--orange)"></div>Conv %</div>
+    </div>
+    <div class="cw"><canvas id="c3"></canvas></div>
+  </div>
+
+  <div class="chart-card" id="s-natc" onclick="openModal('natc')">
+    <div class="chart-top">
+      <div class="chart-info"><div class="chart-title">Reach Effectiveness</div><div class="chart-desc">Not answered/called metrics & rate</div></div>
+      <div class="expand-hint">⛶ Expand</div>
+    </div>
+    <div class="legend">
+      <div class="legend-item"><div class="legend-dot" style="background:var(--purple)"></div>NATC Count</div>
+      <div class="legend-item"><div class="legend-line" style="background:var(--pink)"></div>NATC %</div>
+    </div>
+    <div class="cw"><canvas id="c4"></canvas></div>
+  </div>
+</div>
+
+<!-- ── TABLE ── -->
+<div class="section-label">Detailed Day-on-Day Analysis</div>
+<div class="table-card">
+  <div class="table-head-bar">
+    <h3>Performance Breakdown</h3>
+    <span class="table-meta" id="row-meta">—</span>
+  </div>
+  <div class="table-scroll">
+    <table>
+      <thead><tr>
+        <th>Date</th>
+        <th>Target</th><th>Received</th><th>Variance</th>
+        <th>Qualified</th><th>Qual %</th>
+        <th>Disqualified</th>
+        <th>NATC</th><th>NATC %</th>
+        <th>Payments</th><th>Conv %</th>
+      </tr></thead>
+      <tbody id="tbl">
+        <tr><td colspan="11" style="text-align:center;padding:36px;color:var(--text3)">⏳ Loading live data…</td></tr>
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<footer>🔄 Auto-refreshes every 60s · Powered by Google Sheets · Executive Review</footer>
+</div>
+
+<!-- ── FULLSCREEN MODAL ── -->
+<div class="overlay" id="ov" onclick="outsideClose(event)">
+  <div class="modal-box" id="mbox">
+    <button class="modal-close" onclick="closeModal()">✕</button>
+    <div class="modal-head">
+      <div class="modal-title" id="mt"></div>
+      <div class="modal-sub" id="ms"></div>
+    </div>
+    <div class="modal-legend" id="ml"></div>
+    <div class="mcw"><canvas id="mc"></canvas></div>
+  </div>
+</div>
+
+<script>
+// ═══════════════════════════════════════════════════════
+//  CONFIG
+// ═══════════════════════════════════════════════════════
+const SHEET_ID='1NGCmxEsTgdTpqtihi4WTIajX8CGynI1ZwaIhESuQB9M';
+let allData=[],cur=[],CH={},mChart=null;
+
+// ═══════════════════════════════════════════════════════
+//  THEME
+// ═══════════════════════════════════════════════════════
+function toggleTheme(){
+  const dark=document.documentElement.dataset.theme==='dark';
+  document.documentElement.dataset.theme=dark?'light':'dark';
+  document.getElementById('knob').textContent=dark?'☀️':'🌙';
+  localStorage.setItem('ls-theme',dark?'light':'dark');
+  if(cur.length)drawCharts(cur);
+}
+(()=>{
+  const t=localStorage.getItem('ls-theme')||'light';
+  document.documentElement.dataset.theme=t;
+  document.getElementById('knob').textContent=t==='dark'?'🌙':'☀️';
+})();
+
+// ═══════════════════════════════════════════════════════
+//  UTILS
+// ═══════════════════════════════════════════════════════
+const $=id=>document.getElementById(id);
+const n=v=>parseFloat(String(v||0).replace(/[^0-9.-]/g,''))||0;
+const p=v=>parseFloat(String(v||0).replace('%',''))||0;
+const f=v=>Number(v).toLocaleString();
+const f1=v=>(+v).toFixed(1);
+const f2=v=>(+v).toFixed(2);
+const css=prop=>getComputedStyle(document.documentElement).getPropertyValue(prop).trim();
+
+function parseDate(s){
+  s=(s||'').replace(/"/g,'').trim();
+  const parts=s.split('/');
+  if(parts.length===3){
+    const y=parts[2].length===4?parts[2]:'20'+parts[2];
+    return new Date(`${y}-${parts[1].padStart(2,'0')}-${parts[0].padStart(2,'0')}`);
+  }
+  return new Date(s);
+}
+
+function parseCSV(txt){
+  return txt.trim().split('\n').map(line=>{
+    const c=[];let cur='',q=false;
+    for(let i=0;i<line.length;i++){
+      if(line[i]==='"'){q=!q;}
+      else if(line[i]===','&&!q){c.push(cur.trim());cur='';}
+      else cur+=line[i];
+    }
+    c.push(cur.trim());return c;
+  });
+}
+
+// ═══════════════════════════════════════════════════════
+//  DATA LOAD
+// ═══════════════════════════════════════════════════════
+async function loadData(){
+  setStatus('spin','Fetching…');
+  $('err').style.display='none';
+
+  const urls=[
+    `https://docs.google.com/spreadsheets/d/${SHEET_ID}/gviz/tq?tqx=out:csv&gid=0&cb=${Date.now()}`,
+    `https://docs.google.com/spreadsheets/d/${SHEET_ID}/gviz/tq?tqx=out:csv&sheet=Sheet1&cb=${Date.now()}`,
+    `https://docs.google.com/spreadsheets/d/${SHEET_ID}/export?format=csv&gid=0`,
+  ];
+
+  let txt=null,lastErr='';
+  for(const url of urls){
+    try{
+      const r=await fetch(url);
+      if(!r.ok){lastErr=`HTTP ${r.status}`;continue;}
+      const t=await r.text();
+      if(t.length<30||/<html/i.test(t)||t.includes('google-visualization-errors')){lastErr='Bad payload';continue;}
+      txt=t;break;
+    }catch(e){lastErr=e.message;}
+  }
+
+  if(!txt){
+    setStatus('dead','Connection failed');
+    showErr(`Cannot fetch sheet. Ensure it is shared as "Anyone with link → Viewer". (${lastErr})`);
+    return;
+  }
+
+  const rows=parseCSV(txt);
+  if(rows.length<2){showErr('Sheet appears empty.');return;}
+
+  // ── Column detection ──
+  const hdrs=rows[0].map(h=>h.replace(/"/g,'').toLowerCase().trim());
+  const ci=(...kws)=>{for(const kw of kws){const i=hdrs.findIndex(h=>h.includes(kw));if(i>=0)return i;}return -1;};
+  const iT=ci('target'),iR=ci('leads received','received'),iQ=ci('qualified','qual');
+  const iQP=ci('qualified %','qual %'),iD=ci('disqualified','disqual');
+  const iDP=ci('disqualified %','disqual %'),iP=ci('payment'),iC=ci('conversion','conv %');
+  const iN=ci('natc','not answer','not called');
+
+  allData=rows.slice(1)
+    .filter(r=>r.length>2&&r[0]&&!/grand|total/i.test(r[0].replace(/"/g,'')))
+    .map(r=>{
+      const raw=(r[0]||'').replace(/"/g,'').trim();
+      const recv=n(r[iR]),qual=n(r[iQ]),disq=n(r[iD]),pay=n(r[iP]),tgt=n(r[iT]);
+      const natc=iN>=0?n(r[iN]):Math.max(0,recv-qual-disq);
+      const convPct=iC>=0&&r[iC]&&p(r[iC])>0?p(r[iC]):qual>0?(pay/qual)*100:0;
+      const qualPct=iQP>=0&&p(r[iQP])>0?p(r[iQP]):recv>0?(qual/recv)*100:0;
+      const disqPct=iDP>=0&&p(r[iDP])>0?p(r[iDP]):recv>0?(disq/recv)*100:0;
+      const natcPct=recv>0?(natc/recv)*100:0;
+      const variance=recv-tgt;
+      return{raw,date:parseDate(r[0]||''),tgt,recv,qual,qualPct,disq,disqPct,pay,natc,natcPct,convPct,variance};
+    })
+    .filter(d=>d.raw);
+
+  if(!allData.length){showErr('No valid data rows found.');return;}
+
+  // Set date range
+  const dates=allData.map(d=>d.date).filter(d=>!isNaN(d));
+  if(dates.length){
+    $('ff').value=new Date(Math.min(...dates)).toISOString().slice(0,10);
+    $('ft').value =new Date(Math.max(...dates)).toISOString().slice(0,10);
+  }
+
+  setStatus('live','Live · '+new Date().toLocaleTimeString());
+  apply();
+}
+
+// ═══════════════════════════════════════════════════════
+//  STATUS
+// ═══════════════════════════════════════════════════════
+function setStatus(state,msg){
+  $('sdot').className='dot'+(state==='spin'?' spin':state==='dead'?' dead':'');
+  $('stxt').textContent=msg;
+}
+function showErr(m){const e=$('err');e.textContent='⚠ '+m;e.style.display='block';}
+
+// ═══════════════════════════════════════════════════════
+//  EXECUTIVE KPI CARDS
+// ═══════════════════════════════════════════════════════
+const EXEC_KPIS=[
+  {id:'ek-recv', icon:'📥', label:'Total Leads', metric:'recv'},
+  {id:'ek-var',  icon:'📊', label:'vs Target',   metric:'variance'},
+  {id:'ek-qual', icon:'✅', label:'Qualified',   metric:'qual'},
+  {id:'ek-pay',  icon:'💰', label:'Payments',    metric:'pay'},
+  {id:'ek-conv', icon:'📈', label:'Conv Rate',   metric:'convP'},
+  {id:'ek-natc', icon:'❌', label:'NATC %',      metric:'natcP'},
+];
+
+function renderExecKPIs(d){
+  const tot=k=>d.reduce((s,r)=>s+(r[k]||0),0);
+  const totR=tot('recv'),totQ=tot('qual'),totD=tot('disq'),totP=tot('pay'),totT=tot('tgt'),totN=tot('natc'),totVar=tot('variance');
+  const natcP=totR?(totN/totR*100):0;
+  const convP=totQ?(totP/totQ*100):0;
+  const hitDays=d.filter(r=>r.recv>=r.tgt).length;
+  const hitRate=(d.length?(hitDays/d.length*100):0);
+
+  const vals={recv:totR,variance:totVar,qual:totQ,pay:totP,convP:convP,natcP:natcP};
+  const status={
+    recv:totR>=totT?'hit':'miss',
+    variance:totVar>=0?'hit':'miss',
+    qual:null,
+    pay:null,
+    convP:convP>=8?'hit':'miss',
+    natcP:natcP<=20?'hit':'miss',
+  };
+
+  $('exec-kpi-grid').innerHTML=EXEC_KPIS.map(k=>{
+    const val=vals[k.metric];
+    const st=status[k.metric];
+    const isFrac=k.metric.includes('convP')||k.metric.includes('natcP')||k.metric==='variance';
+    const displayVal=isFrac?f1(val)+(k.metric.includes('convP')||k.metric.includes('natcP')?'%':''):f(val);
+    
+    let detail='';
+    if(k.metric==='recv'){detail=`${hitDays}/${d.length} days hit target`;}
+    else if(k.metric==='variance'){detail=totVar>=0?`+${f(totVar)} vs budget`:`${f(totVar)} vs budget`;}
+    else if(k.metric==='qual'){detail=`${f1(totR?(totQ/totR*100):0)}% qualified rate`;}
+    else if(k.metric==='pay'){detail=`${d.length} days tracked`;}
+    else if(k.metric==='convP'){detail=`Qual → Payment`;}
+    else if(k.metric==='natcP'){detail=`Not reached %`;}
+
+    return`
+    <div class="exec-kpi ${st?'status-'+st:''}">
+      <div class="exec-kpi-glow" style="background:var(--blue)"></div>
+      <div class="exec-kpi-header">
+        <div style="font-size:16px">${k.icon}</div>
+        ${st?`<div class="exec-kpi-badge ${st==='miss'?'miss':''}${st==='hit'?'':'warn'}">${st==='hit'?'✓':'⚠'}</div>`:''}
+      </div>
+      <div class="exec-kpi-value">${displayVal}</div>
+      <div class="exec-kpi-row">
+        <div class="exec-kpi-label-sm">${k.label}</div>
+      </div>
+      <div style="font-size:10px;color:var(--text3);margin-top:6px;line-height:1.4">${detail}</div>
+    </div>
+    `;
+  }).join('');
+}
+
+// ═══════════════════════════════════════════════════════
+//  FILTER & APPLY
+// ═══════════════════════════════════════════════════════
+function apply(){
+  const from=$('ff').value, to=$('ft').value;
+  const metric=$('fm').value, tgt=$('ft2').value;
+
+  cur=allData.filter(d=>{
+    if(!d.date||isNaN(d.date))return false;
+    const ds=d.date.toISOString().slice(0,10);
+    if(from&&ds<from)return false;
+    if(to&&ds>to)return false;
+    if(tgt==='hit'&&d.recv<d.tgt)return false;
+    if(tgt==='miss'&&d.recv>=d.tgt)return false;
+    return true;
+  });
+
+  ['s-leads','s-qual','s-natc','s-pay'].forEach(id=>{
+    $(id).style.display='';
+  });
+  if(metric!=='all'){
+    const map={leads:'s-leads',qual:'s-qual',revenue:'s-pay',natc:'s-natc'};
+    ['s-leads','s-qual','s-natc','s-pay'].forEach(id=>{
+      $(id).style.display=map[metric]===id?'':'none';
+    });
+  }
+
+  renderExecKPIs(cur);
+  drawCharts(cur);
+  renderTable(cur);
+}
+
+function reset(){
+  const dates=allData.map(d=>d.date).filter(d=>!isNaN(d));
+  if(dates.length){
+    $('ff').value=new Date(Math.min(...dates)).toISOString().slice(0,10);
+    $('ft').value=new Date(Math.max(...dates)).toISOString().slice(0,10);
+  }
+  $('fm').value='all';$('ft2').value='all';apply();
+}
+
+// ═══════════════════════════════════════════════════════
+//  CHARTS
+// ═══════════════════════════════════════════════════════
+function chartDefaults(){
+  const grid=css('--chart-grid')||'rgba(0,0,0,0.06)';
+  const t3=css('--text3')||'#8B93B0';
+  return{
+    responsive:true,maintainAspectRatio:false,
+    plugins:{
+      legend:{display:false},
+      tooltip:{
+        mode:'index',intersect:false,
+        backgroundColor:'rgba(8,10,22,.92)',titleColor:'#E4E8F8',
+        bodyColor:'rgba(228,232,248,.7)',padding:12,cornerRadius:10,
+        boxWidth:10,boxHeight:10,displayColors:true,
+        callbacks:{label:ctx=>' '+ctx.dataset.label+': '+ctx.parsed.y+(ctx.dataset.yAxisID==='y1'?'%':'')}
+      }
+    },
+    scales:{
+      x:{ticks:{font:{size:10,family:'Inter'},maxRotation:45,autoSkip:true,maxTicksLimit:17,color:t3},grid:{display:false},border:{display:false}},
+      y:{ticks:{font:{size:10,family:'Inter'},color:t3},grid:{color:grid,drawBorder:false},border:{display:false}}
+    }
+  };
+}
+
+function dualOpts(lineColor){
+  const o=chartDefaults();
+  o.scales.y1={position:'right',ticks:{font:{size:10,family:'Inter'},color:lineColor,callback:v=>v+'%'},grid:{display:false},border:{display:false}};
+  return o;
+}
+
+function datasets(type,d){
+  if(type==='leads')return[
+    {label:'Received',data:d.map(r=>r.recv),backgroundColor:css('--blue')||'#3762E8',borderRadius:4,borderSkipped:false},
+    {label:'Target',  data:d.map(r=>r.tgt), backgroundColor:'rgba(217,43,43,.18)',borderColor:css('--red')||'#D92B2B',borderWidth:1.5,borderRadius:4,borderSkipped:false}
+  ];
+  if(type==='qual')return[
+    {label:'Qualified',   data:d.map(r=>r.qual),borderColor:css('--green')||'#0A9B6E',backgroundColor:(css('--green-soft')||'rgba(10,155,110,.1)'),tension:.38,fill:true,pointRadius:2.5,pointHoverRadius:5,borderWidth:2.5},
+    {label:'Disqualified',data:d.map(r=>r.disq),borderColor:css('--red')||'#D92B2B',  backgroundColor:(css('--red-soft')  ||'rgba(217,43,43,.08)'), tension:.38,fill:true,pointRadius:2.5,pointHoverRadius:5,borderWidth:2,borderDash:[5,4]}
+  ];
+  if(type==='natc')return[
+    {label:'NATC Count',data:d.map(r=>r.natc),             backgroundColor:css('--purple')||'#6D28D9',borderRadius:4,borderSkipped:false,yAxisID:'y'},
+    {label:'NATC %',   data:d.map(r=>+f1(r.natcPct)),type:'line',borderColor:css('--pink')||'#BE185D',backgroundColor:'transparent',tension:.38,pointRadius:3,pointHoverRadius:5,borderWidth:2.5,yAxisID:'y1'}
+  ];
+  if(type==='pay')return[
+    {label:'Payments',data:d.map(r=>r.pay),            backgroundColor:css('--amber')||'#C97008',borderRadius:4,borderSkipped:false,yAxisID:'y'},
+    {label:'Conv %',  data:d.map(r=>+f1(r.convPct)),type:'line',borderColor:css('--orange')||'#C2500A',backgroundColor:'transparent',tension:.38,pointRadius:3,pointHoverRadius:5,borderWidth:2.5,yAxisID:'y1'}
+  ];
+  return[];
+}
+
+function mkChart(id,type,cType,d,opts){
+  if(CH[id]){CH[id].destroy();delete CH[id];}
+  const labels=d.map(r=>r.raw.slice(0,5));
+  CH[id]=new Chart($(id),{type:cType||'bar',data:{labels,datasets:datasets(type,d)},options:opts});
+}
+
+function drawCharts(d){
+  mkChart('c1','leads','bar',  d, chartDefaults());
+  mkChart('c2','qual', 'line', d, chartDefaults());
+  mkChart('c3','pay',  'bar',  d, dualOpts(css('--orange')||'#C2500A'));
+  mkChart('c4','natc', 'bar',  d, dualOpts(css('--pink')||'#BE185D'));
+}
+
+// ═══════════════════════════════════════════════════════
+//  TABLE
+// ═══════════════════════════════════════════════════════
+function bc(v,g,a){return v>=g?'bg':v>=a?'ba':'br';}
+function disqBadge(v){return v<=8?'bg':v<=15?'ba':'br';}
+function natcBadge(v){return v<=15?'bp':v<=30?'ba':'br';}
+
+function renderTable(d){
+  const tot=k=>d.reduce((s,r)=>s+(r[k]||0),0);
+  const tR=tot('recv'),tQ=tot('qual'),tD=tot('disq'),tP=tot('pay'),tT=tot('tgt'),tN=tot('natc'),tVar=tot('variance');
+  const tNP=tR?(tN/tR*100):0, tQP=tR?(tQ/tR*100):0, tDP=tR?(tD/tR*100):0, tCP=tQ?(tP/tQ*100):0;
+
+  if(!d.length){
+    $('tbl').innerHTML='<tr><td colspan="11" style="text-align:center;padding:32px;color:var(--text3)">No data matches the selected filters.</td></tr>';
+    $('row-meta').textContent='0 days';
+    return;
+  }
+
+  const rowHTML=d.map(r=>`<tr>
+    <td>${r.raw}</td>
+    <td>${r.tgt}</td>
+    <td><strong>${r.recv}</strong></td>
+    <td style="color:${r.variance>=0?'var(--green)':'var(--red)'};font-weight:700">${r.variance>=0?'+':''}${f(r.variance)}</td>
+    <td>${r.qual}</td>
+    <td><span class="badge ${bc(r.qualPct,70,55)}">${f1(r.qualPct)}%</span></td>
+    <td>${r.disq}</td>
+    <td>${r.natc}</td>
+    <td><span class="badge ${natcBadge(r.natcPct)}">${f1(r.natcPct)}%</span></td>
+    <td><strong>${r.pay}</strong></td>
+    <td><span class="badge ${bc(r.convPct,10,5)}">${r.convPct>0?f1(r.convPct)+'%':'—'}</span></td>
+  </tr>`).join('');
+
+  const grandHTML=`<tr class="row-grand">
+    <td>📊 Totals</td>
+    <td>${f(tT)}</td><td>${f(tR)}</td>
+    <td style="color:var(--green);font-weight:700">${tVar>=0?'+':''}${f(tVar)}</td>
+    <td>${f(tQ)}</td><td><span class="badge ${bc(tQP,70,55)}">${f1(tQP)}%</span></td>
+    <td>${f(tD)}</td>
+    <td>${f(tN)}</td><td><span class="badge ${natcBadge(tNP)}">${f1(tNP)}%</span></td>
+    <td>${f(tP)}</td><td><span class="badge ${bc(tCP,10,5)}">${f1(tCP)}%</span></td>
+  </tr>`;
+
+  $('tbl').innerHTML=rowHTML+grandHTML;
+  $('row-meta').textContent=`${d.length} days analyzed`;
+}
+
+// ═══════════════════════════════════════════════════════
+//  FULLSCREEN MODAL
+// ═══════════════════════════════════════════════════════
+const MMETA={
+  leads:{title:'Leads Pipeline Performance',    sub:'Received leads vs daily target trajectory',
+    leg:[{c:'--blue','l':'Received',type:'dot'},{c:'--red','l':'Target',type:'dot'}]},
+  qual: {title:'Lead Quality Breakdown',        sub:'Qualified and disqualified leads trend',
+    leg:[{c:'--green',l:'Qualified',type:'dot'},{c:'--red',l:'Disqualified',type:'dot'}]},
+  natc: {title:'Reach & Contact Effectiveness', sub:'Not Answered / Not Called rate analysis',
+    leg:[{c:'--purple',l:'NATC Count',type:'dot'},{c:'--pink',l:'NATC %',type:'line'}]},
+  pay:  {title:'Revenue & Monetization',        sub:'Payments with conversion rate overlay',
+    leg:[{c:'--amber',l:'Payments',type:'dot'},{c:'--orange',l:'Conv %',type:'line'}]},
+};
+
+function openModal(type){
+  const m=MMETA[type];
+  $('mt').textContent=m.title;
+  $('ms').textContent=m.sub;
+  $('ml').innerHTML=m.leg.map(l=>`
+    <div class="legend-item" style="font-size:12px">
+      ${l.type==='line'
+        ?`<div class="legend-line" style="background:${css(l.c)};width:20px;height:2.5px"></div>`
+        :`<div class="legend-dot" style="background:${css(l.c)};width:10px;height:10px"></div>`
+      }
+      ${l.l}
+    </div>`).join('');
+  $('ov').classList.add('open');
+  document.body.style.overflow='hidden';
+  setTimeout(()=>buildModal(type),60);
+}
+
+function buildModal(type){
+  if(mChart){mChart.destroy();mChart=null;}
+  const labels=cur.map(r=>r.raw.slice(0,5));
+  const ds=datasets(type,cur);
+  const isDual=type==='natc'||type==='pay';
+  const opts=isDual?dualOpts(type==='natc'?css('--pink'):css('--orange')):chartDefaults();
+  opts.maintainAspectRatio=false;
+  const cType=type==='qual'?'line':'bar';
+  mChart=new Chart($('mc'),{type:cType,data:{labels,datasets:ds},options:opts});
+}
+
+function closeModal(){
+  $('ov').classList.remove('open');
+  document.body.style.overflow='';
+  if(mChart){mChart.destroy();mChart=null;}
+}
+function outsideClose(e){if(e.target===$('ov'))closeModal();}
+document.addEventListener('keydown',e=>{if(e.key==='Escape')closeModal();});
+
+// ═══════════════════════════════════════════════════════
+//  INIT
+// ═══════════════════════════════════════════════════════
+loadData();
+setInterval(loadData,60000);
+</script>
+</body>
+</html>
